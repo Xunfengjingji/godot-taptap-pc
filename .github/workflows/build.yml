@@ -1,0 +1,54 @@
+name: Build TapTapPC GDExtension (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install SCons
+        run: pip install scons
+
+      - name: Clone godot-cpp (4.3 - compatible with Godot 4.3~4.7+)
+        run: |
+          git clone --depth 1 --branch 4.3 https://github.com/godotengine/godot-cpp.git godot-cpp
+
+      - name: Download TapTap PC C++ SDK v4.6.1
+        shell: pwsh
+        run: |
+          $url = "https://github.com/taptap/tapsdk-pc-cpp/releases/download/v4.6.1/tapsdk_v4.6.1_windows_amd64.zip"
+          Invoke-WebRequest -Uri $url -OutFile tapsdk.zip
+          Expand-Archive -Path tapsdk.zip -DestinationPath tapsdk_raw -Force
+          New-Item -ItemType Directory -Force -Path tapsdk | Out-Null
+          Copy-Item -Path "tapsdk_raw\tapsdk_v4.6.1_windows_amd64\*" -Destination "tapsdk\" -Force
+          New-Item -ItemType Directory -Force -Path "addons\taptap_pc\bin" | Out-Null
+          Copy-Item -Path "tapsdk\taptap_api.dll" -Destination "addons\taptap_pc\bin\taptap_api.dll" -Force
+
+      - name: Build Debug & Release GDExtension DLLs
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          scons platform=windows target=template_debug arch=x86_64 -j4
+          scons platform=windows target=template_release arch=x86_64 -j4
+
+      - name: Verify built binaries
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "addons\taptap_pc" -Recurse | Format-Table Name, Length
+
+      - name: Upload addons/taptap_pc Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-taptap-pc-windows-x86_64
+          path: addons/taptap_pc

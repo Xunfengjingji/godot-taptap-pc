@@ -1,0 +1,19 @@
+[configuration]
+
+entry_symbol = "taptap_pc_library_init"
+compatibility_minimum = "4.3"
+reloadable = false
+
+[libraries]
+
+windows.debug.x86_64 = "res://addons/taptap_pc/bin/libtaptap_pc.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/taptap_pc/bin/libtaptap_pc.windows.template_release.x86_64.dll"
+
+[dependencies]
+
+windows.debug.x86_64 = {
+"res://addons/taptap_pc/bin/taptap_api.dll" : ""
+}
+windows.release.x86_64 = {
+"res://addons/taptap_pc/bin/taptap_api.dll" : ""
+}

@@ -1,0 +1,9 @@
+godot-cpp/
+tapsdk/
+tapsdk_raw/
+tapsdk.zip
+*.obj
+*.exp
+*.lib
+*.pdb
+.sconsign.dblite
