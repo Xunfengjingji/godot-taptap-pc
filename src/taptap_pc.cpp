@@ -2,6 +2,7 @@
 
 #include <godot_cpp/classes/json.hpp>
 #include <godot_cpp/variant/array.hpp>
+#include <godot_cpp/variant/char_string.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include <string>
