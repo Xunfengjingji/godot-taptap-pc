@@ -23,11 +23,16 @@ void uninitialize_taptap_pc_module(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
 		return;
 	}
-	if (g_taptap_pc_singleton != nullptr) {
+	TapTapPC *inst = TapTapPC::get_singleton();
+	if (Engine::get_singleton()->has_singleton("TapTapPC")) {
 		Engine::get_singleton()->unregister_singleton("TapTapPC");
-		memdelete(g_taptap_pc_singleton);
-		g_taptap_pc_singleton = nullptr;
 	}
+	// TapTapManager 会把 TapTapPC 挂进 SceneTree，退出时 SceneTree 可能已先行析构它；
+	// 仅在它仍存活且不在树上时才手动 memdelete，彻底避免退出时 Double Free。
+	if (inst != nullptr && inst == g_taptap_pc_singleton && !inst->is_inside_tree()) {
+		memdelete(inst);
+	}
+	g_taptap_pc_singleton = nullptr;
 }
 
 extern "C" {
